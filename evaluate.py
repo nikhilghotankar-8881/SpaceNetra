@@ -13,6 +13,7 @@ import torch
 from torch.utils.data import DataLoader, TensorDataset
 
 from src.models.siamese_unet import SiameseUNet
+from src.models.changeformer import ChangeFormer
 from src.evaluation.evaluator import ModelEvaluator
 
 
@@ -64,8 +65,14 @@ def main():
     else:
         config = {"model": {"backbone": "resnet18", "pretrained": False}, "data": {"batch_size": 8}}
 
-    backbone = config.get("model", {}).get("backbone", "resnet18")
-    model = SiameseUNet(backbone=backbone, pretrained=False)
+    model_cfg = config.get("model", {})
+    arch = model_cfg.get("architecture", "siamese_unet").lower()
+    if arch == "changeformer":
+        embed_dims = model_cfg.get("embed_dims", [64, 128, 320, 512])
+        model = ChangeFormer(embed_dims=embed_dims)
+    else:
+        backbone = model_cfg.get("backbone", "resnet18")
+        model = SiameseUNet(backbone=backbone, pretrained=False)
 
     ckpt_path = Path(args.checkpoint)
     if ckpt_path.exists():
