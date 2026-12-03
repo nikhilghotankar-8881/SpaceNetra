@@ -1,19 +1,19 @@
 # ==============================================================================
 # Baseline Siamese U-Net Training Configuration — SpaceNetra
 # ==============================================================================
+# Note: Only keys actively consumed by train.py / evaluate.py / predict_sentinel.py
+# / analyze_series.py are included here. Inference CLIs (predict_sentinel.py,
+# analyze_series.py) only read `model.architecture`; evaluate.py reads
+# `model.backbone`, `data.data_dir`, and `data.batch_size`.
 
 model:
   architecture: "siamese_unet"
   backbone: "resnet18"
   pretrained: true
-  in_channels: 3
-  classes: 1
 
 data:
-  dataset: "levir_cd"
-  patch_size: 256
+  data_dir: "data/levir_cd"
   batch_size: 8
-  num_workers: 4
 
 training:
   epochs: 50
@@ -22,16 +22,12 @@ training:
   device: "auto"
 
 loss:
-  type: "bce_dice"
   bce_weight: 1.0
   dice_weight: 1.0
   smooth: 1.0
 
 scheduler:
-  type: "cosine_annealing"
-  T_max: 50
   eta_min: 0.000001
 
 checkpoint:
   save_dir: "checkpoints"
-  save_name: "best_model.pth"
